@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3课 加入图片 · 实践项目：点击解谜小游戏</title>
+<style>
+:root{
+  --ink:#2b2340; --pur:#4a3d63; --pur2:#6c5a96; --red:#d7263d; --yel:#f4c95d; --grn:#2f9e6a;
+  --blue:#2d6a8f; --bg:#fbf7ef; --card:#ffffff; --mut:#6b6480; --line:#e7e0d2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#16121f;overflow:hidden;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;background:var(--bg);
+  transform-origin:center center;overflow:hidden;box-shadow:0 10px 60px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;padding:40px 70px 46px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;align-self:flex-start;font-size:17px;letter-spacing:2px;color:#fff;background:var(--pur2);
+  padding:4px 14px;border-radius:999px}
+.tag.b{background:var(--blue)} .tag.c{background:var(--grn)} .tag.d{background:var(--red)}
+h2.t{font-size:42px;margin:10px 0 20px;line-height:1.2}
+h2.t small{font-size:22px;color:var(--mut);font-weight:normal;margin-left:12px}
+p,li{font-size:24px;line-height:1.6}
+ul{margin:6px 0;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.small{font-size:19px}
+.row{display:flex;gap:26px;align-items:stretch}
+.col{flex:1;min-width:0}
+.card{background:var(--card);border-radius:16px;padding:18px 22px;box-shadow:0 4px 16px rgba(43,35,64,.08);border:1px solid var(--line)}
+.card h3{margin:0 0 8px;font-size:26px}
+.card p,.card li{font-size:21px;margin:4px 0}
+.hl{background:linear-gradient(transparent 55%,#ffe27a 55%);padding:0 2px}
+code,.mono{font-family:"Menlo","Consolas","Courier New",monospace}
+p code,li code,td code,.card code{background:#efe8f8;color:#5b2a86;padding:1px 6px;border-radius:6px;font-size:.88em}
+.ok{color:var(--grn);font-weight:bold} .no{color:var(--red);font-weight:bold}
+table.tb{border-collapse:collapse;width:100%;font-size:20px;background:#fff;border-radius:12px;overflow:hidden}
+table.tb th{background:var(--pur);color:#fff;text-align:left;padding:9px 14px;font-weight:600}
+table.tb td{padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tb tr:nth-child(even) td{background:#faf7f1}
+.pill{display:inline-block;padding:6px 16px;margin:5px 6px 5px 0;border-radius:999px;background:#fff;border:2px solid var(--pur2);font-size:21px}
+.big-q{font-size:30px;font-weight:bold;color:var(--pur)}
+.foot{position:absolute;left:70px;bottom:14px;font-size:14px;color:#a89fb8}
+.pnum{position:absolute;right:28px;top:14px;font-size:16px;color:#a89fb8}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--red),var(--yel));transition:width .3s;z-index:5}
+/* 代码块 */
+pre.code{position:relative;margin:0;background:#1f1a2b;color:#e8e3f3;border-radius:14px;padding:16px 18px;
+  font-size:18px;line-height:1.5;overflow:auto;font-family:"Menlo","Consolas","Courier New",monospace;white-space:pre}
+pre.code .c-tag{color:#ff8fa3} pre.code .c-att{color:#ffd166} pre.code .c-str{color:#7ee0a1}
+pre.code .c-com{color:#8a82a3;font-style:italic} pre.code .c-doc{color:#8ab4ff}
+pre.code .line-hl{background:rgba(255,226,122,.16);display:inline-block;width:100%;border-left:4px solid #ffe27a;margin-left:-18px;padding-left:14px}
+pre.code button.copy{position:absolute;right:10px;top:10px;font-size:14px;border:0;border-radius:8px;padding:5px 10px;
+  background:#3d3555;color:#fff;cursor:pointer;font-family:inherit}
+pre.code button.copy:hover{background:var(--red)}
+/* 封面 */
+.cover{background:radial-gradient(circle at 80% 20%,#5b4b7c 0,#2c2340 55%,#1f1a2b 100%);color:#fff}
+.cover .kicker{font-size:22px;letter-spacing:4px;color:var(--yel)}
+.cover h1{font-size:68px;margin:14px 0 6px;line-height:1.15}
+.cover h1 span{color:var(--yel)}
+.cover .sub{font-size:26px;color:#e3dbf3}
+.cover img{border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.sec{background:linear-gradient(135deg,#2c2340,#4a3d63);color:#fff;justify-content:center}
+.sec .no{font-size:120px;color:var(--yel);line-height:1;font-weight:900}
+.sec h2{font-size:58px;margin:10px 0}
+.sec p{color:#d9d0ea;font-size:26px}
+/* 导航 */
+#nav{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;z-index:20;opacity:.35;transition:opacity .2s}
+#nav:hover{opacity:1}
+#nav button{border:0;border-radius:8px;background:#3d3555;color:#fff;font-size:15px;padding:7px 11px;cursor:pointer;font-family:inherit}
+#nav button:hover{background:var(--red)}
+#menu{position:fixed;right:14px;bottom:56px;width:340px;max-height:70vh;overflow:auto;background:#fff;border-radius:12px;
+  box-shadow:0 10px 40px rgba(0,0,0,.4);display:none;z-index:21;padding:8px 0}
+#menu a{display:block;padding:7px 16px;color:var(--ink);text-decoration:none;font-size:15px}
+#menu a:hover,#menu a.cur{background:#f1ebfb}
+/* 任务卡 */
+.task{border-left:8px solid var(--red)}
+.task .k{display:inline-block;min-width:96px;font-weight:bold;color:var(--red)}
+/* 时间线 */
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl .it{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 18px}
+.tl .tm{min-width:118px;font-size:22px;font-weight:bold;color:var(--pur2);font-family:"Menlo","Consolas",monospace}
+.tl .bar{height:12px;border-radius:6px;background:var(--yel)}
+.tl .tx{font-size:22px;flex:1}
+/* 揭示 */
+.reveal{cursor:pointer}
+.reveal .ans{visibility:hidden}
+.reveal.open .ans{visibility:visible}
+.reveal .hint{font-size:15px;color:#b0a8c2}
+.reveal.open .hint{display:none}
+/* 热点演示 & 拾取器 */
+.hot-wrap{position:relative;display:inline-block;line-height:0}
+.hot-wrap img{display:block;border-radius:8px}
+.hot-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.hot-wrap svg .shp{fill:rgba(255,226,122,.18);stroke:#ffe27a;stroke-width:3;cursor:pointer;transition:fill .15s}
+.hot-wrap svg .shp.on{fill:rgba(215,38,61,.35);stroke:#fff}
+.hot-wrap.hide svg .shp{fill:transparent;stroke:transparent}
+.hot-wrap.hide svg .shp.on{fill:rgba(215,38,61,.25);stroke:#fff}
+.xy{font-family:"Menlo","Consolas",monospace;font-size:18px;color:#fff;background:#1f1a2b;padding:4px 10px;border-radius:8px;display:inline-block}
+.codelist div{font-family:"Menlo","Consolas",monospace;font-size:14px;padding:5px 8px;border-radius:6px;word-break:break-all}
+.codelist div.on{background:#ffe27a}
+.btn{border:0;border-radius:10px;background:var(--pur);color:#fff;font-size:17px;padding:8px 14px;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--pur);border:2px solid var(--pur)}
+.btn.sel{background:var(--red);color:#fff;border-color:var(--red)}
+input.txt{font-size:16px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;font-family:inherit;width:140px}
+/* 流程图 */
+svg.flow text{font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+/* 检查清单 */
+.check label{display:flex;gap:12px;align-items:flex-start;font-size:22px;padding:8px 12px;border-radius:10px;cursor:pointer;line-height:1.45}
+.check label:hover{background:#f3eefb}
+.check input{width:22px;height:22px;margin-top:5px;accent-color:var(--grn)}
+.check input:checked+span{color:#9a93ab;text-decoration:line-through}
+.tree{font-family:"Menlo","Consolas",monospace;font-size:19px;line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;white-space:pre}
+.tree b{color:var(--red)} .tree i{color:var(--mut);font-style:normal}
+.icon{font-size:34px;line-height:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.score{font-size:30px;font-weight:900;color:var(--red);text-align:center;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ 1 封面 ============ -->
+<section class="slide cover" data-title="封面">
+  <div class="row" style="align-items:center;height:100%">
+    <div class="col">
+      <div class="kicker">网页设计与制作 · 第 3 课 · 加入图片</div>
+      <h1>实践项目<br><span>点击解谜小游戏</span></h1>
+      <p class="sub">用 <code style="background:#ffffff22;color:#ffe27a">&lt;img&gt;</code> + <code style="background:#ffffff22;color:#ffe27a">&lt;a&gt;</code> + <code style="background:#ffffff22;color:#ffe27a">&lt;map&gt;</code>，做一个能“玩”的网页</p>
+      <p style="font-size:20px;color:#b9aed3;margin-top:40px">2026–2027 学年 第一学期</p>
+    </div>
+    <div style="width:520px"><img src="示例游戏/images/room.png" width="520" alt="示例游戏场景"></div>
+  </div>
+</section>
+
+<!-- ============ 2 任务 ============ -->
+<section class="slide" data-title="本次任务">
+  <span class="tag d">本次任务</span>
+  <h2 class="t">做一个网页小游戏 🎮</h2>
+  <div class="row">
+    <div class="card task col" style="flex:1.25">
+      <p><span class="k">任务</span>使用课上所学的 HTML 知识排版一个网页游戏</p>
+      <p><span class="k">内容</span>有趣的<b class="hl">点击解谜</b>小游戏</p>
+      <p><span class="k">要求</span>使用<b class="hl">点击图片做超链接</b></p>
+      <p><span class="k">提交</span>后缀名为 <code>.html</code> 的文件 + 图片文件，<b>打包成压缩包</b>提交</p>
+    </div>
+    <div class="card col">
+      <h3>学完这节课，你能……</h3>
+      <ul>
+        <li>正确使用 <code>&lt;img&gt;</code> 的常用属性和相对路径</li>
+        <li>用 <code>&lt;a&gt;&lt;img&gt;&lt;/a&gt;</code> 做图片按钮</li>
+        <li>用 <code>&lt;map&gt;</code> + <code>&lt;area&gt;</code> 在一张图上做多个热点</li>
+        <li>用“页面 + 链接”设计出一个能通关的小游戏</li>
+      </ul>
+    </div>
+  </div>
+  <p class="mut small" style="margin-top:18px">💡 本次作品<b>只用 HTML</b>（不需要 CSS、JavaScript）——课上学到的就足够做出好玩的游戏。</p>
+</section>
+
+<!-- ============ 3 课堂安排 ============ -->
+<section class="slide" data-title="课堂安排">
+  <span class="tag">课堂安排</span>
+  <h2 class="t">今天的 90 分钟<small>两节连上</small></h2>
+  <div class="tl">
+    <div class="it"><span class="tm">00–10′</span><div class="bar" style="width:60px"></div><span class="tx">🎮 先玩一玩示例游戏，想想它是怎么做的</span></div>
+    <div class="it"><span class="tm">10–30′</span><div class="bar" style="width:120px;background:#b9a6e8"></div><span class="tx">📚 知识回顾：img 属性、相对路径、图片链接、热点区域</span></div>
+    <div class="it"><span class="tm">30–40′</span><div class="bar" style="width:60px;background:#8fd3b0"></div><span class="tx">📝 游戏设计方法 + 填写“策划单”</span></div>
+    <div class="it"><span class="tm">40–80′</span><div class="bar" style="width:240px;background:#ff9aa8"></div><span class="tx">🛠️ 动手制作：准备图片 → 搭页面 → 加热点</span></div>
+    <div class="it"><span class="tm">80–90′</span><div class="bar" style="width:60px;background:#8ab4ff"></div><span class="tx">🤝 同桌互相试玩、找 bug，学习打包</span></div>
+  </div>
+  <p class="mut small" style="margin-top:14px">课后：继续完善作品，按要求打包提交。</p>
+</section>
+
+<!-- ============ 4 试玩 ============ -->
+<section class="slide" data-title="先玩一玩：示例游戏">
+  <span class="tag">导入</span>
+  <h2 class="t">先玩一玩：《逃出神秘书房》</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div style="width:760px;height:500px;border-radius:14px;overflow:hidden;background:#1f1a2b;border:4px solid #2c2340;flex:none">
+      <iframe src="示例游戏/index.html" title="示例游戏" style="width:1086px;height:714px;border:0;transform:scale(.7);transform-origin:0 0"></iframe>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>试玩任务</h3>
+        <ul>
+          <li>找到三个线索，打开密码门</li>
+          <li>故意按错一次密码，看看会怎样</li>
+          <li>把鼠标停在物品上，有什么变化？</li>
+        </ul>
+      </div>
+      <p style="margin-top:16px"><a class="btn" href="示例游戏/index.html" target="_blank">↗ 在新窗口中打开</a></p>
+      <p class="mut small">提示：点过游戏画面后，再点一下幻灯片空白处，就能继续用方向键翻页。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 思考 ============ -->
+<section class="slide" data-title="思考：用到了哪些知识">
+  <span class="tag">思考</span>
+  <h2 class="t">这个游戏，用到了哪些 HTML 知识？<small>（点击卡片揭晓）</small></h2>
+  <div class="grid2" style="flex:1">
+    <div class="card reveal" onclick="this.classList.toggle('open')">
+      <h3>① “点击开始”“返回房间”按钮</h3>
+      <p class="hint">点击查看答案</p>
+      <p class="ans">整张图片就是一个链接：<code>&lt;a href="…"&gt;&lt;img …&gt;&lt;/a&gt;</code></p>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('open')">
+      <h3>② 房间里点不同的物品去不同页面</h3>
+      <p class="hint">点击查看答案</p>
+      <p class="ans">热点区域：<code>&lt;map&gt;</code> + 多个 <code>&lt;area&gt;</code></p>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('open')">
+      <h3>③ 鼠标停在物品上出现提示文字</h3>
+      <p class="hint">点击查看答案</p>
+      <p class="ans"><code>title</code> 属性（img 和 area 都可以用）</p>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('open')">
+      <h3>④ 输入密码：按对了才能继续</h3>
+      <p class="hint">点击查看答案</p>
+      <p class="ans">没有用任何程序！每一位密码就是<b>一个页面</b>，按对的数字链接到下一页，按错的链接到失败页</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 章节 A ============ -->
+<section class="slide sec" data-title="Part 1 知识回顾">
+  <div class="no">01</div>
+  <h2>知识回顾：图片与图片链接</h2>
+  <p>图片格式 · img 属性 · 相对路径 · 图片超链接 · 热点区域 · 背景图片</p>
+</section>
+
+<!-- ============ 7 图片格式 ============ -->
+<section class="slide" data-title="图片格式怎么选">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t">游戏素材用什么图片格式？</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="icon">📷</div>
+      <h3>JPG / JPEG</h3>
+      <p>有损压缩，文件小，色彩丰富</p>
+      <p class="ok">适合：照片、实拍场景</p>
+      <p class="mut small">例：用手机拍的教室、宿舍照片</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎞️</div>
+      <h3>GIF</h3>
+      <p>最多 256 色，支持<b>动画</b>和透明</p>
+      <p class="ok">适合：小动画、闪烁效果</p>
+      <p class="mut small">例：闪烁的警报灯、会眨眼的猫</p>
+    </div>
+    <div class="card">
+      <div class="icon">🖼️</div>
+      <h3>PNG</h3>
+      <p>画质好，支持<b>透明背景</b></p>
+      <p class="ok">适合：手绘、带文字的图、按钮</p>
+      <p class="mut small">例：示例游戏的全部图片</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <p>📏 建议尺寸：场景图 <b>800×480</b> 左右，特写图 <b>560×380</b> 左右，按钮 <b>160×50</b> 左右；单张尽量 <b>&lt; 500 KB</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 8 img 属性 ============ -->
+<section class="slide" data-title="img 标签常见属性">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t"><code style="font-size:.9em">&lt;img&gt;</code> 常见属性，在游戏里怎么用？</h2>
+  <table class="tb">
+    <tr><th style="width:170px">属性</th><th style="width:330px">作用</th><th>在解谜游戏里的妙用</th></tr>
+    <tr><td><code>src</code></td><td>图片的地址（路径）</td><td>路径写错 → 图片“裂开”，游戏就没法玩了</td></tr>
+    <tr><td><code>width</code> / <code>height</code></td><td>图片宽 / 高，单位像素</td><td>和原图保持一致，热点坐标才不会偏</td></tr>
+    <tr><td><code>alt</code></td><td>图片显示不出来时的替代文字</td><td>写清楚“这是什么物品”，方便检查</td></tr>
+    <tr><td><code>title</code></td><td>鼠标悬停时显示的提示</td><td>⭐ 做<b>解谜小提示</b>：“这个钟好像不走了……”</td></tr>
+    <tr><td><code>border</code></td><td>边框粗细，0 为无边框</td><td>图片链接写 <code>border="0"</code>，去掉老浏览器的蓝框</td></tr>
+    <tr><td><code>align</code></td><td>对齐方式 left / right / middle…</td><td>让图片和说明文字左右排列</td></tr>
+    <tr><td><code>hspace</code> / <code>vspace</code></td><td>图片四周的水平 / 垂直间距</td><td>几个按钮图片之间留出空隙</td></tr>
+    <tr><td><code>usemap</code></td><td>使用哪一个热点地图</td><td>⭐ 做热点必须写，值为 <code>#地图名</code></td></tr>
+  </table>
+</section>
+
+<!-- ============ 9 相对路径 ============ -->
+<section class="slide" data-title="相对路径">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t">图片路径：一定要用<span class="hl">相对路径</span></h2>
+  <div class="row">
+    <div style="width:430px">
+      <div class="tree">escape_room/      <i>← 作品文件夹</i>
+├─ <b>index.html</b>    <i>← 首页（开始页）</i>
+├─ room.html
+├─ clock.html
+├─ …
+└─ images/        <i>← 所有图片放这里</i>
+   ├─ start.png
+   ├─ room.png
+   └─ clock.png</div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-bottom:12px">
+        <p class="ok">✔ 正确</p>
+        <p><code>&lt;img src="images/room.png"&gt;</code></p>
+        <p class="mut small">从 html 文件所在位置出发，进入 images 文件夹找 room.png</p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <p class="no">✘ 错误：绝对路径</p>
+        <p><code>&lt;img src="C:\Users\xiaoming\Desktop\room.png"&gt;</code></p>
+        <p class="mut small">只有你自己的电脑上有这个位置，交给老师就看不到了</p>
+      </div>
+      <div class="card">
+        <p class="no">✘ 错误：大小写 / 扩展名不一致</p>
+        <p><code>src="Images/Room.PNG"</code>，实际文件是 <code>images/room.png</code></p>
+        <p class="mut small">文件名统一用<b>小写英文、数字、下划线</b>，不要用中文和空格</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 图片超链接 ============ -->
+<section class="slide" data-title="方法一：整张图片做链接">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t">方法一：整张图片做超链接</h2>
+  <div class="row">
+    <div class="col">
+      <p>只要在 <code>&lt;img&gt;</code> 两边加上 <code>&lt;a&gt;</code> 标签：</p>
+<pre class="code"><span class="c-com">&lt;!-- 点击图片，跳到 room.html --&gt;</span>
+<span class="line-hl"><span class="c-tag">&lt;a</span> <span class="c-att">href</span>=<span class="c-str">"room.html"</span><span class="c-tag">&gt;</span></span>
+  <span class="c-tag">&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/start.png"</span>
+       <span class="c-att">width</span>=<span class="c-str">"640"</span> <span class="c-att">height</span>=<span class="c-str">"360"</span>
+       <span class="c-att">alt</span>=<span class="c-str">"开始游戏"</span> <span class="c-att">title</span>=<span class="c-str">"点我开始！"</span>
+       <span class="c-att">border</span>=<span class="c-str">"0"</span><span class="c-tag">&gt;</span>
+<span class="line-hl"><span class="c-tag">&lt;/a&gt;</span></span></pre>
+      <div class="card" style="margin-top:14px">
+        <p>🎯 游戏中适合用它的地方：</p>
+        <p class="small">“开始游戏”按钮 · “返回房间”按钮 · “再玩一次” · 只有一个可点物品的画面 · 一排“物品按钮”</p>
+      </div>
+    </div>
+    <div style="width:420px;text-align:center">
+      <a href="示例游戏/index.html" target="_blank" title="点我试试（新窗口）"><img src="示例游戏/images/start.png" width="400" alt="开始图片" style="border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.2)"></a>
+      <p class="mut small">↑ 点一下试试</p>
+      <img src="示例游戏/images/back.png" width="160" alt="返回按钮">
+      <p class="mut small">按钮也是一张图片（PNG 透明背景）</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 热点区域 ============ -->
+<section class="slide" data-title="方法二：热点区域 map + area">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t">方法二：一张图上的<span class="hl">不同位置</span>链接到不同页面</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2">
+<pre class="code"><span class="c-com">&lt;!-- ① 图片：usemap = "#" + 地图名 --&gt;</span>
+<span class="c-tag">&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/room.png"</span> <span class="c-att">width</span>=<span class="c-str">"800"</span> <span class="c-att">height</span>=<span class="c-str">"480"</span>
+     <span class="line-hl"><span class="c-att">usemap</span>=<span class="c-str">"#roomMap"</span></span> <span class="c-att">border</span>=<span class="c-str">"0"</span><span class="c-tag">&gt;</span>
+
+<span class="c-com">&lt;!-- ② 地图：name 要和上面对应 --&gt;</span>
+<span class="line-hl"><span class="c-tag">&lt;map</span> <span class="c-att">name</span>=<span class="c-str">"roomMap"</span><span class="c-tag">&gt;</span></span>
+  <span class="c-com">&lt;!-- ③ 每个可点击的物品写一个 area --&gt;</span>
+  <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"rect"</span>   <span class="c-att">coords</span>=<span class="c-str">"36,70,224,412"</span>
+        <span class="c-att">href</span>=<span class="c-str">"shelf.html"</span> <span class="c-att">title</span>=<span class="c-str">"书架"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"circle"</span> <span class="c-att">coords</span>=<span class="c-str">"330,115,50"</span>
+        <span class="c-att">href</span>=<span class="c-str">"clock.html"</span> <span class="c-att">title</span>=<span class="c-str">"挂钟"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/map&gt;</span></pre>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-bottom:12px">
+        <h3>三个元素的关系</h3>
+        <p><code>&lt;img usemap="#roomMap"&gt;</code><br>　↓ 找名字叫 roomMap 的地图</p>
+        <p><code>&lt;map name="roomMap"&gt;</code><br>　↓ 里面装着若干热点</p>
+        <p><code>&lt;area shape coords href&gt;</code></p>
+      </div>
+      <div class="card">
+        <p class="no">⚠ 最常见的错误</p>
+        <p class="small">usemap 忘了写 <b>#</b>；name 和 usemap 拼写不一致（区分大小写）；area 写在 map 外面。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 coords ============ -->
+<section class="slide" data-title="shape 与 coords 怎么写">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t"><code style="font-size:.9em">shape</code> 和 <code style="font-size:.9em">coords</code> 怎么写？</h2>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <svg width="260" height="170" viewBox="0 0 260 170">
+        <rect x="0" y="0" width="260" height="170" fill="#f4efe6" rx="10"/>
+        <rect x="50" y="35" width="160" height="100" fill="rgba(45,106,143,.2)" stroke="#2d6a8f" stroke-width="3"/>
+        <circle cx="50" cy="35" r="6" fill="#d7263d"/><circle cx="210" cy="135" r="6" fill="#d7263d"/>
+        <text x="40" y="24" font-size="16" fill="#d7263d" text-anchor="middle">x1,y1</text>
+        <text x="222" y="158" font-size="16" fill="#d7263d" text-anchor="middle">x2,y2</text>
+      </svg>
+      <h3>rect 矩形</h3>
+      <p><code>coords="x1,y1,x2,y2"</code></p>
+      <p class="small mut">左上角 + 右下角</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <svg width="260" height="170" viewBox="0 0 260 170">
+        <rect x="0" y="0" width="260" height="170" fill="#f4efe6" rx="10"/>
+        <circle cx="130" cy="85" r="60" fill="rgba(47,158,106,.2)" stroke="#2f9e6a" stroke-width="3"/>
+        <line x1="130" y1="85" x2="190" y2="85" stroke="#d7263d" stroke-width="3" stroke-dasharray="6 4"/>
+        <circle cx="130" cy="85" r="6" fill="#d7263d"/>
+        <text x="120" y="110" font-size="16" fill="#d7263d" text-anchor="middle">x,y</text>
+        <text x="162" y="78" font-size="16" fill="#d7263d" text-anchor="middle">r</text>
+      </svg>
+      <h3>circle 圆形</h3>
+      <p><code>coords="x,y,r"</code></p>
+      <p class="small mut">圆心 + 半径</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <svg width="260" height="170" viewBox="0 0 260 170">
+        <rect x="0" y="0" width="260" height="170" fill="#f4efe6" rx="10"/>
+        <polygon points="60,140 130,25 210,80 180,145" fill="rgba(215,38,61,.15)" stroke="#d7263d" stroke-width="3"/>
+        <g fill="#d7263d" font-size="15" text-anchor="middle">
+          <circle cx="60" cy="140" r="5"/><circle cx="130" cy="25" r="5"/><circle cx="210" cy="80" r="5"/><circle cx="180" cy="145" r="5"/>
+          <text x="40" y="132">1</text><text x="130" y="16">2</text><text x="228" y="80">3</text><text x="196" y="162">4</text>
+        </g>
+      </svg>
+      <h3>poly 多边形</h3>
+      <p><code>coords="x1,y1,x2,y2,…"</code></p>
+      <p class="small mut">按顺序写出每个顶点</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <p>📐 坐标原点 <b>(0,0)</b> 在图片<b>左上角</b>，x 向右变大，y 向下变大，单位是像素。坐标按图片<b>原始尺寸</b>计算——所以 width/height 不要随便改。</p>
+  </div>
+</section>
+
+<!-- ============ 13 热点演示 ============ -->
+<section class="slide" data-title="互动演示：看见热点">
+  <span class="tag b">互动演示</span>
+  <h2 class="t">看见“看不见的”热点 <small>点击黄色区域，右边对应的代码会高亮</small></h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="hot-wrap" id="demoWrap" style="width:720px">
+      <img src="示例游戏/images/room.png" width="720" alt="房间">
+      <svg viewBox="0 0 800 480" id="demoSvg"></svg>
+    </div>
+    <div class="col">
+      <div class="codelist card" id="demoList" style="padding:10px 12px"></div>
+      <p style="margin-top:12px"><button class="btn" onclick="document.getElementById('demoWrap').classList.toggle('hide')">显示 / 隐藏热点</button></p>
+      <p class="xy" id="demoXY">鼠标坐标：-, -</p>
+      <p class="small mut" id="demoMsg">真实网页里热点是透明的，玩家只能靠 title 提示和观察去发现。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14 背景图 ============ -->
+<section class="slide" data-title="背景图片与页面氛围">
+  <span class="tag b">知识回顾</span>
+  <h2 class="t">用背景图片营造游戏氛围</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code"><span class="c-com">&lt;!-- 背景颜色 + 背景图片 + 文字颜色 --&gt;</span>
+<span class="c-tag">&lt;body</span> <span class="c-att">bgcolor</span>=<span class="c-str">"#1f1a2b"</span>
+      <span class="line-hl"><span class="c-att">background</span>=<span class="c-str">"images/bg.png"</span></span>
+      <span class="c-att">text</span>=<span class="c-str">"#f4e9c8"</span><span class="c-tag">&gt;</span></pre>
+      <ul style="margin-top:14px">
+        <li><code>background</code>：小图会<b>自动平铺</b>铺满整个页面</li>
+        <li>同时写 <code>bgcolor</code>：图片没加载出来时也不会一片白</li>
+        <li><code>text</code>：深色背景记得把文字改成浅色</li>
+        <li>背景要“安静”，不要抢了游戏画面的风头</li>
+      </ul>
+      <p class="mut small">课件第 9 页的 background-color / background-image / background-repeat 等是 CSS 写法，学了 CSS 后可以用来进一步美化。</p>
+    </div>
+    <div style="width:420px">
+      <div style="height:300px;border-radius:14px;background:#1f1a2b url('示例游戏/images/bg.png');display:flex;align-items:center;justify-content:center;color:#f4e9c8;font-size:26px;flex-direction:column;gap:10px">
+        <img src="示例游戏/images/bg.png" width="80" style="outline:2px dashed #ffe27a" alt="背景小图">
+        <span>80×80 的小图 → 平铺</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15 章节 B ============ -->
+<section class="slide sec" data-title="Part 2 游戏设计">
+  <div class="no">02</div>
+  <h2>怎样设计一个点击解谜游戏？</h2>
+  <p>核心思路：<b style="color:#ffe27a">一个画面 = 一个 HTML 页面，一次点击 = 一个超链接</b></p>
+</section>
+
+<!-- ============ 16 结构 ============ -->
+<section class="slide" data-title="示例游戏的页面结构">
+  <span class="tag c">游戏设计</span>
+  <h2 class="t">把游戏拆成“页面 + 链接” <small>示例游戏共 12 个页面</small></h2>
+  <svg class="flow" viewBox="0 0 1140 520" width="1140" height="520">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b6480"/></marker>
+      <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d7263d"/></marker>
+      <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f9e6a"/></marker>
+    </defs>
+    <g stroke="#6b6480" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+      <path d="M140,250 L200,250"/>
+      <path d="M330,250 C380,250 380,60 430,60"/>
+      <path d="M330,250 C380,250 380,150 430,150"/>
+      <path d="M330,250 L430,250"/>
+      <path d="M330,250 C380,250 380,350 430,350"/>
+      <path d="M560,60 L636,60"/>
+      <path d="M330,250 C380,250 380,450 430,450"/>
+    </g>
+    <g stroke="#2f9e6a" stroke-width="3" fill="none" marker-end="url(#arG)">
+      <path d="M560,450 L640,450"/><path d="M770,450 L850,450"/><path d="M980,450 L1010,450 L1010,380"/>
+    </g>
+    <g stroke="#d7263d" stroke-width="2.5" fill="none" marker-end="url(#arR)" stroke-dasharray="7 5">
+      <path d="M495,480 C495,505 870,505 870,312"/>
+      <path d="M705,480 C705,500 895,500 895,312"/>
+      <path d="M935,422 L935,312"/>
+    </g>
+    <g font-size="20" text-anchor="middle">
+      <rect x="20" y="222" width="120" height="56" rx="12" fill="#4a3d63"/><text x="80" y="257" fill="#fff">index 开始</text>
+      <rect x="200" y="222" width="130" height="56" rx="12" fill="#6c5a96"/><text x="265" y="257" fill="#fff">room 房间</text>
+      <rect x="430" y="32" width="130" height="56" rx="12" fill="#fff" stroke="#6c5a96" stroke-width="2"/><text x="495" y="67">shelf 书架</text>
+      <rect x="640" y="32" width="180" height="56" rx="12" fill="#fff8d6" stroke="#c9a227" stroke-width="2"/><text x="730" y="67">book 书 → ③=8</text>
+      <rect x="430" y="122" width="190" height="56" rx="12" fill="#fff8d6" stroke="#c9a227" stroke-width="2"/><text x="525" y="157">clock 挂钟 → ①=3</text>
+      <rect x="430" y="222" width="210" height="56" rx="12" fill="#fff8d6" stroke="#c9a227" stroke-width="2"/><text x="535" y="257">painting 油画 → ②=5</text>
+      <rect x="430" y="322" width="200" height="56" rx="12" fill="#fff8d6" stroke="#c9a227" stroke-width="2"/><text x="530" y="357">plant 盆栽 → 蜘蛛</text>
+      <rect x="430" y="422" width="130" height="56" rx="12" fill="#e3f4ea" stroke="#2f9e6a" stroke-width="2"/><text x="495" y="457">lock1 按 3</text>
+      <rect x="640" y="422" width="130" height="56" rx="12" fill="#e3f4ea" stroke="#2f9e6a" stroke-width="2"/><text x="705" y="457">lock2 按 5</text>
+      <rect x="850" y="422" width="130" height="56" rx="12" fill="#e3f4ea" stroke="#2f9e6a" stroke-width="2"/><text x="915" y="457">lock3 按 8</text>
+      <rect x="950" y="324" width="130" height="56" rx="12" fill="#2f9e6a"/><text x="1015" y="359" fill="#fff">win 胜利</text>
+      <rect x="840" y="250" width="110" height="56" rx="12" fill="#d7263d"/><text x="895" y="285" fill="#fff">wrong 失败</text>
+    </g>
+    <g font-size="15" fill="#6b6480">
+      <text x="660" y="140">每个线索页都有“返回房间”按钮</text>
+      <text x="660" y="162">失败页、胜利页也用图片链接回去</text>
+      <text x="720" y="515" fill="#d7263d">按错任何一位 → wrong</text>
+    </g>
+  </svg>
+</section>
+
+<!-- ============ 17 密码技巧 ============ -->
+<section class="slide" data-title="不用编程也能做密码锁">
+  <span class="tag c">游戏设计</span>
+  <h2 class="t">不会编程，怎么做“密码锁”？</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big-q">诀窍：一位密码 = 一个页面</p>
+      <ul>
+        <li>键盘是<b>同一张图片</b>，复制三份页面</li>
+        <li>每页 9 个 <code>area</code>，只有“正确的那个数字”链接到下一页</li>
+        <li>其余 8 个都链接到 <code>wrong.html</code></li>
+        <li>页面上写出已输入的位数：<code>3 _ _</code> → <code>3 5 _</code></li>
+      </ul>
+      <p class="mut small">同样的思路还能做：选择题门、按顺序点灯、拼方向（上下左右）……</p>
+    </div>
+    <div style="width:520px">
+<pre class="code" style="font-size:16px"><span class="c-com">&lt;!-- lock1.html：第 1 位是 3 --&gt;</span>
+<span class="c-tag">&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/keypad.png"</span> <span class="c-att">usemap</span>=<span class="c-str">"#keyMap"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;map</span> <span class="c-att">name</span>=<span class="c-str">"keyMap"</span><span class="c-tag">&gt;</span>
+ <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"circle"</span> <span class="c-att">coords</span>=<span class="c-str">"70,150,34"</span>
+       <span class="c-att">href</span>=<span class="c-str">"wrong.html"</span><span class="c-tag">&gt;</span> <span class="c-com">&lt;!-- 1 --&gt;</span>
+ <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"circle"</span> <span class="c-att">coords</span>=<span class="c-str">"150,150,34"</span>
+       <span class="c-att">href</span>=<span class="c-str">"wrong.html"</span><span class="c-tag">&gt;</span> <span class="c-com">&lt;!-- 2 --&gt;</span>
+<span class="line-hl"> <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"circle"</span> <span class="c-att">coords</span>=<span class="c-str">"230,150,34"</span></span>
+<span class="line-hl">       <span class="c-att">href</span>=<span class="c-str">"lock2.html"</span><span class="c-tag">&gt;</span> <span class="c-com">&lt;!-- 3 ✔ --&gt;</span></span>
+ <span class="c-com">&lt;!-- 4~9 同样链接到 wrong.html --&gt;</span>
+<span class="c-tag">&lt;/map&gt;</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 18 谜题套路 ============ -->
+<section class="slide" data-title="谜题灵感库">
+  <span class="tag c">游戏设计</span>
+  <h2 class="t">谜题灵感库：选一两个用起来</h2>
+  <div class="grid3">
+    <div class="card"><div class="icon">🔢</div><h3>数一数</h3><p>画里有几条鱼？桌上有几支笔？数量就是密码</p></div>
+    <div class="card"><div class="icon">🕒</div><h3>看一看</h3><p>停住的钟、日历上圈出的日期、门牌号</p></div>
+    <div class="card"><div class="icon">🔍</div><h3>找不同</h3><p>一排书里只有一本颜色不同——只有它能点</p></div>
+    <div class="card"><div class="icon">🗝️</div><h3>拿钥匙</h3><p>先点到钥匙页，钥匙页里才有通往下一关的链接</p></div>
+    <div class="card"><div class="icon">❓</div><h3>选择题门</h3><p>三扇门三个答案，答对的门通往下一关</p></div>
+    <div class="card"><div class="icon">🙈</div><h3>藏起来</h3><p>很小的热点藏在角落，靠 title 提示被发现</p></div>
+  </div>
+  <p class="mut small" style="margin-top:14px">好谜题 = <b>线索在画面里能找到</b> + <b>答案唯一</b> + <b>想到时会“啊哈！”</b>。别让玩家只能瞎猜。</p>
+</section>
+
+<!-- ============ 19 题材 ============ -->
+<section class="slide" data-title="选一个题材">
+  <span class="tag c">游戏设计</span>
+  <h2 class="t">选一个你感兴趣的题材</h2>
+  <div class="grid4">
+    <div class="card"><div class="icon">🏫</div><h3>逃出教室</h3><p class="small">用手机拍教室、黑板、讲台做素材</p></div>
+    <div class="card"><div class="icon">🐱</div><h3>寻找走失的猫</h3><p class="small">在校园各个角落寻找线索</p></div>
+    <div class="card"><div class="icon">🏯</div><h3>家乡寻宝</h3><p class="small">结合家乡景点，答题通关</p></div>
+    <div class="card"><div class="icon">🚀</div><h3>太空舱求生</h3><p class="small">修好飞船的三个零件</p></div>
+    <div class="card"><div class="icon">🧪</div><h3>神秘实验室</h3><p class="small">按正确顺序调配药水</p></div>
+    <div class="card"><div class="icon">🎂</div><h3>生日惊喜</h3><p class="small">找到藏起来的礼物盒</p></div>
+    <div class="card"><div class="icon">📚</div><h3>图书馆之谜</h3><p class="small">从书名里拼出密码</p></div>
+    <div class="card"><div class="icon">✨</div><h3>自由发挥</h3><p class="small">只要能“点击图片解谜”就行</p></div>
+  </div>
+  <p class="mut small" style="margin-top:14px">🖼️ 图片来源：自己拍照 / 画图软件绘制 / 手绘拍照 / AI 生成 / 免版权图库。网上下载的图片请注明出处。</p>
+</section>
+
+<!-- ============ 20 策划单 ============ -->
+<section class="slide" data-title="游戏策划单">
+  <span class="tag c">课堂活动 · 10 分钟</span>
+  <h2 class="t">先策划，再动手：填写游戏策划单</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tb">
+        <tr><th style="width:180px">项目</th><th>我的设计</th></tr>
+        <tr><td>游戏名称</td><td class="mut">例：逃出神秘书房</td></tr>
+        <tr><td>故事背景（一句话）</td><td class="mut">例：醒来发现被锁在书房里</td></tr>
+        <tr><td>通关目标</td><td class="mut">例：找到三位密码，打开门</td></tr>
+        <tr><td>主场景图</td><td class="mut">例：room.png，可点击 5 处</td></tr>
+        <tr><td>谜题 / 线索</td><td class="mut">例：钟→3；画里的鱼→5；蜘蛛腿→8</td></tr>
+        <tr><td>页面清单</td><td class="mut">index / room / clock / … / win / wrong</td></tr>
+      </table>
+    </div>
+    <div style="width:420px">
+      <div class="card">
+        <h3>画出页面流程图</h3>
+        <p class="small">像第 16 页那样，用方框表示页面、箭头表示链接。</p>
+        <p class="small">✔ 每个页面都有路可走，没有“死胡同”</p>
+        <p class="small">✔ 从开始页一定能走到胜利页</p>
+        <p class="small">✔ 至少 <b>6 个页面</b>、<b>2 个谜题</b></p>
+      </div>
+      <p style="margin-top:14px"><button class="btn" onclick="printSheet()">🖨️ 打印空白策划单</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 21 章节 C ============ -->
+<section class="slide sec" data-title="Part 3 动手制作">
+  <div class="no">03</div>
+  <h2>动手制作</h2>
+  <p>准备图片 → 搭页面 → 加图片链接 → 加热点 → 测试</p>
+</section>
+
+<!-- ============ 22 步骤 ============ -->
+<section class="slide" data-title="制作五步法">
+  <span class="tag d">动手制作</span>
+  <h2 class="t">制作五步法</h2>
+  <div class="tl">
+    <div class="it"><span class="tm">STEP 1</span><span class="tx"><b>建文件夹</b>：新建 <code>escape_学号_姓名</code>，里面再建 <code>images</code> 文件夹</span></div>
+    <div class="it"><span class="tm">STEP 2</span><span class="tx"><b>准备图片</b>：放进 images，改成英文小写文件名，记下每张图的<b>宽 × 高</b></span></div>
+    <div class="it"><span class="tm">STEP 3</span><span class="tx"><b>搭页面</b>：按页面清单逐个新建 .html，先写好标题、文字和图片</span></div>
+    <div class="it"><span class="tm">STEP 4</span><span class="tx"><b>加链接</b>：按钮用 <code>&lt;a&gt;&lt;img&gt;&lt;/a&gt;</code>；场景用 <code>map</code> + <code>area</code>（用下一页的工具量坐标）</span></div>
+    <div class="it"><span class="tm">STEP 5</span><span class="tx"><b>测试</b>：从 index.html 开始，把每一个热点都点一遍，确保能通关</span></div>
+  </div>
+  <p class="mut small" style="margin-top:14px">💡 获取图片尺寸：Windows 右键 → 属性 → 详细信息；Mac 预览 → 工具 → 显示检查器。也可以直接用下一页的工具。</p>
+</section>
+
+<!-- ============ 23 坐标拾取 ============ -->
+<section class="slide" data-title="工具：热点坐标拾取器">
+  <span class="tag d">课堂工具</span>
+  <h2 class="t">热点坐标拾取器 <small>选择你的图片，在图上点一点，自动生成 area 代码</small></h2>
+  <div class="row" style="flex:1;min-height:0;align-items:flex-start">
+    <div style="width:700px;height:520px;overflow:auto;background:#efe9df;border-radius:12px;border:2px dashed #cfc5b3;flex:none;position:relative" id="pkBox">
+      <div class="hot-wrap" id="pkWrap" style="cursor:crosshair">
+        <img id="pkImg" src="示例游戏/images/room.png" alt="待测量图片">
+        <svg id="pkSvg"></svg>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px"><label class="btn" style="display:inline-block">📂 选择我的图片<input type="file" id="pkFile" accept="image/*" style="display:none"></label>
+        <span class="small mut" id="pkSize"></span></p>
+      <p style="margin:0 0 8px">
+        <button class="btn ghost sel" data-shape="rect">rect 矩形</button>
+        <button class="btn ghost" data-shape="circle">circle 圆</button>
+        <button class="btn ghost" data-shape="poly">poly 多边形</button>
+      </p>
+      <p class="small mut" id="pkTip" style="margin:0 0 8px">矩形：先点左上角，再点右下角</p>
+      <p style="margin:0 0 8px">链接到 <input class="txt" id="pkHref" value="page.html"> <button class="btn" id="pkDone" style="display:none">完成多边形</button></p>
+      <p class="xy" id="pkXY" style="margin:0 0 8px">x: -, y: -</p>
+      <pre class="code" id="pkOut" style="font-size:14px;height:200px;white-space:pre"></pre>
+      <p style="margin:8px 0 0"><button class="btn" id="pkCopy">复制代码</button> <button class="btn ghost" id="pkUndo">撤销</button> <button class="btn ghost" id="pkClear">清空</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 24 模板：开始页 ============ -->
+<section class="slide" data-title="代码模板：开始页">
+  <span class="tag d">代码模板</span>
+  <h2 class="t">模板 ① 开始页 <code style="font-size:.7em">index.html</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.4">
+<pre class="code" style="font-size:16px"><button class="copy">复制</button><span class="c-doc">&lt;!DOCTYPE html&gt;</span>
+<span class="c-tag">&lt;html&gt;</span>
+<span class="c-tag">&lt;head&gt;</span>
+<span class="c-tag">&lt;meta</span> <span class="c-att">charset</span>=<span class="c-str">"utf-8"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;title&gt;</span>我的解谜游戏<span class="c-tag">&lt;/title&gt;</span>
+<span class="c-tag">&lt;/head&gt;</span>
+<span class="c-tag">&lt;body</span> <span class="c-att">bgcolor</span>=<span class="c-str">"#1f1a2b"</span> <span class="c-att">text</span>=<span class="c-str">"#ffffff"</span>
+      <span class="c-att">background</span>=<span class="c-str">"images/bg.png"</span><span class="c-tag">&gt;</span>
+
+<span class="c-tag">&lt;h1</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>游戏名称<span class="c-tag">&lt;/h1&gt;</span>
+<span class="c-tag">&lt;p</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>一句话故事背景……<span class="c-tag">&lt;/p&gt;</span>
+
+<span class="c-tag">&lt;p</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;a</span> <span class="c-att">href</span>=<span class="c-str">"room.html"</span><span class="c-tag">&gt;&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/start.png"</span>
+     <span class="c-att">width</span>=<span class="c-str">"640"</span> <span class="c-att">height</span>=<span class="c-str">"360"</span> <span class="c-att">alt</span>=<span class="c-str">"开始游戏"</span>
+     <span class="c-att">title</span>=<span class="c-str">"点我开始"</span> <span class="c-att">border</span>=<span class="c-str">"0"</span><span class="c-tag">&gt;&lt;/a&gt;</span>
+<span class="c-tag">&lt;/p&gt;</span>
+
+<span class="c-tag">&lt;/body&gt;</span>
+<span class="c-tag">&lt;/html&gt;</span></pre>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>注意</h3>
+        <ul class="small">
+          <li><code>&lt;meta charset="utf-8"&gt;</code> 防止中文乱码；用记事本保存时编码选 <b>UTF-8</b></li>
+          <li>开始页统一命名为 <code>index.html</code></li>
+          <li>width / height 写图片真实尺寸</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 25 模板：场景页 ============ -->
+<section class="slide" data-title="代码模板：场景页与线索页">
+  <span class="tag d">代码模板</span>
+  <h2 class="t">模板 ② 场景页（热点）＋ 模板 ③ 线索页（返回按钮）</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code" style="font-size:16px"><button class="copy">复制</button><span class="c-com">&lt;!-- room.html 的 body 部分 --&gt;</span>
+<span class="c-tag">&lt;h2</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>房间<span class="c-tag">&lt;/h2&gt;</span>
+<span class="c-tag">&lt;p</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/room.png"</span> <span class="c-att">width</span>=<span class="c-str">"800"</span>
+     <span class="c-att">height</span>=<span class="c-str">"480"</span> <span class="c-att">usemap</span>=<span class="c-str">"#roomMap"</span> <span class="c-att">border</span>=<span class="c-str">"0"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/p&gt;</span>
+<span class="c-tag">&lt;map</span> <span class="c-att">name</span>=<span class="c-str">"roomMap"</span><span class="c-tag">&gt;</span>
+ <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"rect"</span> <span class="c-att">coords</span>=<span class="c-str">"0,0,100,100"</span>
+       <span class="c-att">href</span>=<span class="c-str">"clue1.html"</span> <span class="c-att">alt</span>=<span class="c-str">"物品1"</span>
+       <span class="c-att">title</span>=<span class="c-str">"提示文字"</span><span class="c-tag">&gt;</span>
+ <span class="c-tag">&lt;area</span> <span class="c-att">shape</span>=<span class="c-str">"circle"</span> <span class="c-att">coords</span>=<span class="c-str">"300,200,50"</span>
+       <span class="c-att">href</span>=<span class="c-str">"clue2.html"</span> <span class="c-att">alt</span>=<span class="c-str">"物品2"</span>
+       <span class="c-att">title</span>=<span class="c-str">"提示文字"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/map&gt;</span></pre>
+    </div>
+    <div class="col">
+<pre class="code" style="font-size:16px"><button class="copy">复制</button><span class="c-com">&lt;!-- clue1.html 的 body 部分 --&gt;</span>
+<span class="c-tag">&lt;h2</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>你发现了……<span class="c-tag">&lt;/h2&gt;</span>
+<span class="c-tag">&lt;p</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;img</span> <span class="c-att">src</span>=<span class="c-str">"images/clue1.png"</span>
+     <span class="c-att">width</span>=<span class="c-str">"560"</span> <span class="c-att">height</span>=<span class="c-str">"380"</span>
+     <span class="c-att">alt</span>=<span class="c-str">"线索1"</span> <span class="c-att">title</span>=<span class="c-str">"仔细看看"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/p&gt;</span>
+
+<span class="c-com">&lt;!-- 返回按钮：图片链接 --&gt;</span>
+<span class="c-tag">&lt;p</span> <span class="c-att">align</span>=<span class="c-str">"center"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;a</span> <span class="c-att">href</span>=<span class="c-str">"room.html"</span><span class="c-tag">&gt;&lt;img</span>
+   <span class="c-att">src</span>=<span class="c-str">"images/back.png"</span> <span class="c-att">alt</span>=<span class="c-str">"返回"</span>
+   <span class="c-att">border</span>=<span class="c-str">"0"</span> <span class="c-att">vspace</span>=<span class="c-str">"10"</span><span class="c-tag">&gt;&lt;/a&gt;</span>
+<span class="c-tag">&lt;/p&gt;</span></pre>
+    </div>
+  </div>
+  <p class="mut small" style="margin-top:10px">完整的示例代码在 <code>示例游戏</code> 文件夹中，可以在浏览器里右键 → “查看网页源代码”。</p>
+</section>
+
+<!-- ============ 26 排错 ============ -->
+<section class="slide" data-title="常见问题排查">
+  <span class="tag d">排错指南</span>
+  <h2 class="t">游戏玩不了？先查这几条</h2>
+  <table class="tb">
+    <tr><th style="width:300px">现象</th><th>可能原因 → 解决办法</th></tr>
+    <tr><td>🖼️ 图片显示成裂开的小图标</td><td>路径或文件名写错 / 大小写不一致 / 图片不在 images 文件夹里</td></tr>
+    <tr><td>👆 热点点了没反应</td><td>usemap 少了 <code>#</code>；usemap 与 map 的 name 不一致；area 没写在 map 里</td></tr>
+    <tr><td>🎯 要点的位置不对，点旁边才能跳</td><td>width/height 与原图不同导致缩放；坐标量错 → 用拾取器重新量</td></tr>
+    <tr><td>📄 点了显示“找不到文件”</td><td>href 的文件名写错，或者那个页面还没建</td></tr>
+    <tr><td>🔤 中文变成乱码</td><td>缺少 <code>&lt;meta charset="utf-8"&gt;</code>，或文件没有用 UTF-8 保存</td></tr>
+    <tr><td>📁 自己电脑正常，老师打开没图</td><td>用了 <code>C:\…</code> 绝对路径；或图片没打包进压缩包</td></tr>
+    <tr><td>🟦 图片周围有蓝色边框</td><td>图片链接加上 <code>border="0"</code></td></tr>
+  </table>
+</section>
+
+<!-- ============ 27 同桌试玩 ============ -->
+<section class="slide" data-title="同桌互测">
+  <span class="tag d">课堂活动 · 10 分钟</span>
+  <h2 class="t">同桌互测：当一次“测试员”</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <h3>测试员任务</h3>
+        <ul>
+          <li>不看代码，从 index.html 开始玩</li>
+          <li>记录：用了几分钟通关？卡在哪里？</li>
+          <li>找 bug：裂图、点不动、死胡同、错别字</li>
+          <li>给一条建议：哪里可以更好玩？</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>测试记录（写在纸上）</h3>
+        <p class="small">作品名称：____________</p>
+        <p class="small">是否通关：□ 是　□ 否　　用时：____ 分钟</p>
+        <p class="small">发现的问题：____________________</p>
+        <p class="small">最喜欢的谜题：____________________</p>
+        <p class="small">建议：____________________</p>
+        <p class="small">趣味打分：☆☆☆☆☆</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 28 提交 ============ -->
+<section class="slide" data-title="打包提交">
+  <span class="tag d">作业提交</span>
+  <h2 class="t">提交方式：html 文件 + 图片文件 → 打包压缩</h2>
+  <div class="row">
+    <div style="width:470px">
+      <div class="tree"><b>escape_2026xxxx_张三.zip</b>
+└─ escape_2026xxxx_张三/
+   ├─ index.html     <i>← 开始页</i>
+   ├─ room.html
+   ├─ clue1.html
+   ├─ …
+   ├─ win.html
+   └─ images/
+      ├─ start.png
+      ├─ room.png
+      └─ …</div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-bottom:12px">
+        <h3>打包步骤</h3>
+        <p class="small"><b>Windows</b>：右键整个作品文件夹 → 发送到 → 压缩(zipped)文件夹（或用 7-Zip / Bandizip）</p>
+        <p class="small"><b>Mac</b>：右键作品文件夹 → 压缩“…”</p>
+      </div>
+      <div class="card">
+        <h3>提交前确认</h3>
+        <ul class="small">
+          <li>压缩<b>整个文件夹</b>，不是只压 html</li>
+          <li>压缩包命名：<code>escape_学号_姓名.zip</code></li>
+          <li>把压缩包<b>解压到另一个位置</b>再打开 index.html 试一遍</li>
+          <li>不要提交 .docx / 截图代替网页</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 29 评分 ============ -->
+<section class="slide" data-title="评分标准">
+  <span class="tag d">评价</span>
+  <h2 class="t">评分标准（满分 100）</h2>
+  <table class="tb">
+    <tr><th style="width:220px">维度</th><th>要求</th><th style="width:100px">分值</th></tr>
+    <tr><td>📦 提交规范</td><td>zip 压缩包，包含全部 .html 和图片；命名规范；使用相对路径，解压后能直接运行</td><td class="score" style="font-size:22px">10</td></tr>
+    <tr><td>🖼️ 图片超链接</td><td>正确使用 <code>&lt;a&gt;&lt;img&gt;&lt;/a&gt;</code>（开始 / 返回 / 再玩一次等）；img 属性使用规范（alt、width、height、border）</td><td class="score" style="font-size:22px">25</td></tr>
+    <tr><td>🎯 热点区域</td><td>至少一张图使用 <code>map</code> + <code>area</code>，热点 ≥ 3 个，位置准确；尝试两种以上 shape 可加分</td><td class="score" style="font-size:22px">25</td></tr>
+    <tr><td>🧩 游戏设计</td><td>≥ 6 个页面、≥ 2 个谜题；线索合理，能从开始顺利通关；有失败页面与胜利页面；无死胡同</td><td class="score" style="font-size:22px">25</td></tr>
+    <tr><td>🎨 页面排版与创意</td><td>标题、文字、背景协调；题材有趣、素材原创或注明来源；title 提示等细节用心</td><td class="score" style="font-size:22px">15</td></tr>
+  </table>
+</section>
+
+<!-- ============ 30 自查清单 ============ -->
+<section class="slide" data-title="提交前自查清单">
+  <span class="tag d">自查</span>
+  <h2 class="t">提交前自查清单 <small>（可以点击打勾）</small></h2>
+  <div class="grid2 check">
+    <label><input type="checkbox"><span>开始页叫 <code>index.html</code>，所有文件名都是英文小写</span></label>
+    <label><input type="checkbox"><span>每个页面都有 <code>&lt;meta charset="utf-8"&gt;</code> 和 title</span></label>
+    <label><input type="checkbox"><span>所有图片都在 images 文件夹，用相对路径引用</span></label>
+    <label><input type="checkbox"><span>至少有 1 个 <code>&lt;a&gt;&lt;img&gt;&lt;/a&gt;</code> 图片链接</span></label>
+    <label><input type="checkbox"><span>至少有 1 个 <code>map</code>，里面有 ≥ 3 个 <code>area</code></span></label>
+    <label><input type="checkbox"><span>每个 area 都写了 href 和 alt，最好还有 title 提示</span></label>
+    <label><input type="checkbox"><span>≥ 6 个页面，≥ 2 个谜题，有胜利页和失败页</span></label>
+    <label><input type="checkbox"><span>每个页面都能返回或继续，没有死胡同</span></label>
+    <label><input type="checkbox"><span>从 index.html 开始完整通关了一遍</span></label>
+    <label><input type="checkbox"><span>压缩整个文件夹，解压后再测试一遍</span></label>
+  </div>
+</section>
+
+<!-- ============ 31 拓展 ============ -->
+<section class="slide" data-title="挑战与拓展">
+  <span class="tag">学有余力</span>
+  <h2 class="t">挑战任务 🌟</h2>
+  <div class="grid3">
+    <div class="card"><div class="icon">🎞️</div><h3>加动画</h3><p class="small">用 GIF 做闪烁的警报灯、会动的角色</p></div>
+    <div class="card"><div class="icon">🔀</div><h3>多结局</h3><p class="small">不同的选择通往不同的结局页面</p></div>
+    <div class="card"><div class="icon">🗺️</div><h3>多个房间</h3><p class="small">两个场景互相连通，线索分散在不同房间</p></div>
+    <div class="card"><div class="icon">🔷</div><h3>poly 热点</h3><p class="small">用多边形精确框出不规则的物品</p></div>
+    <div class="card"><div class="icon">🙈</div><h3>隐藏彩蛋</h3><p class="small">在画面角落藏一个很小的热点，通往彩蛋页</p></div>
+    <div class="card"><div class="icon">🎵</div><h3>预习后续</h3><p class="small">学了 CSS 后，给游戏加上更漂亮的排版</p></div>
+  </div>
+</section>
+
+<!-- ============ 32 小结 ============ -->
+<section class="slide cover" data-title="小结">
+  <div style="margin:auto 0">
+    <div class="kicker">本课小结</div>
+    <h1 style="font-size:52px">一个画面 = 一个页面<br><span>一次点击 = 一个超链接</span></h1>
+    <div style="display:flex;gap:16px;margin-top:30px;flex-wrap:wrap">
+      <span class="pill" style="background:#ffffff18;color:#fff;border-color:#ffe27a">&lt;img src alt title width height border&gt;</span>
+      <span class="pill" style="background:#ffffff18;color:#fff;border-color:#ffe27a">&lt;a href&gt;&lt;img&gt;&lt;/a&gt;</span>
+      <span class="pill" style="background:#ffffff18;color:#fff;border-color:#ffe27a">usemap="#名字"</span>
+      <span class="pill" style="background:#ffffff18;color:#fff;border-color:#ffe27a">&lt;map name&gt; + &lt;area shape coords href&gt;</span>
+      <span class="pill" style="background:#ffffff18;color:#fff;border-color:#ffe27a">&lt;body background&gt;</span>
+    </div>
+    <p class="sub" style="margin-top:36px">📮 作业：完成你的点击解谜小游戏，将 <b>.html 文件 + 图片文件</b> 打包为 <b>zip</b> 提交。</p>
+  </div>
+</section>
+
+<div id="bar"></div>
+<div class="pnum" id="pnum"></div>
+<div class="foot">网页设计与制作 · 第 3 课 加入图片 · 点击解谜小游戏</div>
+</div><!-- /stage -->
+
+<div id="nav">
+  <button onclick="go(cur-1)" title="上一页 (←)">◀</button>
+  <button onclick="toggleMenu()" title="目录 (M)">☰ 目录</button>
+  <button onclick="fs()" title="全屏 (F)">⛶</button>
+  <button onclick="go(cur+1)" title="下一页 (→ / 空格)">▶</button>
+</div>
+<div id="menu"></div>
+
+<script>
+/* ---------- 幻灯片：缩放与翻页 ---------- */
+var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+var stage = document.getElementById('stage');
+var cur = 0;
+function fit(){
+  var s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+  stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+}
+function go(n){
+  n = Math.max(0, Math.min(slides.length-1, n));
+  slides[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active');
+  document.getElementById('pnum').textContent = (cur+1) + ' / ' + slides.length;
+  document.getElementById('bar').style.width = ((cur+1)/slides.length*100) + '%';
+  history.replaceState(null, '', '#' + (cur+1));
+  var links = document.querySelectorAll('#menu a');
+  for (var i=0;i<links.length;i++) links[i].classList.toggle('cur', i===cur);
+}
+function toggleMenu(){ var m=document.getElementById('menu'); m.style.display = m.style.display==='block'?'none':'block'; }
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+(function buildMenu(){
+  var m = document.getElementById('menu');
+  slides.forEach(function(s,i){
+    var a = document.createElement('a'); a.href = '#'+(i+1);
+    a.textContent = (i+1) + '. ' + (s.getAttribute('data-title')||'');
+    a.onclick = function(e){ e.preventDefault(); go(i); toggleMenu(); };
+    m.appendChild(a);
+  });
+})();
+document.addEventListener('keydown', function(e){
+  var t = e.target.tagName;
+  if (t==='INPUT' || t==='TEXTAREA') return;
+  if (['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){ e.preventDefault(); go(cur+1); }
+  else if (['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){ e.preventDefault(); go(cur-1); }
+  else if (e.key==='Home') go(0);
+  else if (e.key==='End') go(slides.length-1);
+  else if (e.key==='f' || e.key==='F') fs();
+  else if (e.key==='m' || e.key==='M') toggleMenu();
+});
+window.addEventListener('resize', fit);
+fit();
+go(Math.max(0, (parseInt(location.hash.slice(1),10)||1)-1));
+
+/* ---------- 代码复制 ---------- */
+function copyText(txt, btn){
+  var done = function(){ var o=btn.textContent; btn.textContent='已复制 ✔'; setTimeout(function(){btn.textContent=o;},1200); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  function fallback(){ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+}
+Array.prototype.forEach.call(document.querySelectorAll('pre.code button.copy'), function(b){
+  b.onclick = function(){ var pre=b.parentNode.cloneNode(true); pre.removeChild(pre.querySelector('button')); copyText(pre.textContent, b); };
+});
+
+/* ---------- 热点演示 ---------- */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var areas = [
+    {shape:'rect', coords:[36,70,224,412], href:'shelf.html', title:'书架'},
+    {shape:'circle', coords:[330,115,50], href:'clock.html', title:'挂钟'},
+    {shape:'rect', coords:[264,190,456,320], href:'painting.html', title:'油画'},
+    {shape:'poly', coords:[470,404,540,404,540,345,546,300,520,270,490,270,462,315,470,345], href:'plant.html', title:'盆栽'},
+    {shape:'rect', coords:[552,64,780,406], href:'lock1.html', title:'门'}
+  ];
+  var svg=document.getElementById('demoSvg'), list=document.getElementById('demoList');
+  var shapes=[], rows=[];
+  areas.forEach(function(a,i){
+    var el, c=a.coords;
+    if(a.shape==='rect'){ el=document.createElementNS(NS,'rect'); el.setAttribute('x',c[0]); el.setAttribute('y',c[1]); el.setAttribute('width',c[2]-c[0]); el.setAttribute('height',c[3]-c[1]); }
+    else if(a.shape==='circle'){ el=document.createElementNS(NS,'circle'); el.setAttribute('cx',c[0]); el.setAttribute('cy',c[1]); el.setAttribute('r',c[2]); }
+    else { el=document.createElementNS(NS,'polygon'); var p=[]; for(var k=0;k<c.length;k+=2)p.push(c[k]+','+c[k+1]); el.setAttribute('points',p.join(' ')); }
+    el.setAttribute('class','shp');
+    var tt=document.createElementNS(NS,'title'); tt.textContent=a.title; el.appendChild(tt);
+    svg.appendChild(el); shapes.push(el);
+    var d=document.createElement('div');
+    d.textContent='<area shape="'+a.shape+'" coords="'+c.join(',')+'" href="'+a.href+'">';
+    list.appendChild(d); rows.push(d);
+    function on(){ shapes.forEach(function(s,j){s.classList.toggle('on',j===i);}); rows.forEach(function(r,j){r.classList.toggle('on',j===i);});
+      document.getElementById('demoMsg').innerHTML='点到了 <b>'+a.title+'</b> → 将跳转到 <code>'+a.href+'</code>'; }
+    el.addEventListener('click',on); d.addEventListener('click',on); d.style.cursor='pointer';
+  });
+  svg.addEventListener('mousemove',function(e){
+    var r=svg.getBoundingClientRect();
+    var x=Math.round((e.clientX-r.left)*800/r.width), y=Math.round((e.clientY-r.top)*480/r.height);
+    document.getElementById('demoXY').textContent='鼠标坐标：'+x+', '+y;
+  });
+})();
+
+/* ---------- 热点坐标拾取器 ---------- */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var img=document.getElementById('pkImg'), svg=document.getElementById('pkSvg'), out=document.getElementById('pkOut');
+  var shape='rect', pts=[], done=[], W=800, H=480;
+  var tips={rect:'矩形：先点左上角，再点右下角', circle:'圆形：先点圆心，再点圆的边缘', poly:'多边形：依次点击每个顶点，最后按“完成多边形”'};
+  function setup(){
+    W=img.naturalWidth||800; H=img.naturalHeight||480;
+    img.style.width=W+'px'; img.style.height=H+'px';
+    svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.style.width=W+'px'; svg.style.height=H+'px';
+    document.getElementById('pkSize').textContent='图片尺寸：'+W+' × '+H;
+    render();
+  }
+  img.addEventListener('load',setup); if(img.complete) setup();
+  document.getElementById('pkFile').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return;
+    var rd=new FileReader(); rd.onload=function(){ img.src=rd.result; done=[]; pts=[]; }; rd.readAsDataURL(f);
+    this.dataset.name=f.name;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-shape]'),function(b){
+    b.onclick=function(){ shape=b.getAttribute('data-shape'); pts=[];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-shape]'),function(x){x.classList.toggle('sel',x===b);});
+      document.getElementById('pkTip').textContent=tips[shape];
+      document.getElementById('pkDone').style.display= shape==='poly'?'inline-block':'none'; render(); };
+  });
+  function pos(e){ var r=svg.getBoundingClientRect(); return [Math.round((e.clientX-r.left)*W/r.width), Math.round((e.clientY-r.top)*H/r.height)]; }
+  svg.addEventListener('mousemove',function(e){ var p=pos(e); document.getElementById('pkXY').textContent='x: '+p[0]+', y: '+p[1]; });
+  svg.addEventListener('click',function(e){
+    var p=pos(e); pts.push(p);
+    var href=document.getElementById('pkHref').value||'page.html';
+    if(shape==='rect' && pts.length===2){
+      var a=pts[0],b=pts[1];
+      done.push({shape:'rect',coords:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])],href:href}); pts=[];
+    } else if(shape==='circle' && pts.length===2){
+      var c=pts[0],d=pts[1]; done.push({shape:'circle',coords:[c[0],c[1],Math.round(Math.hypot(d[0]-c[0],d[1]-c[1]))],href:href}); pts=[];
+    }
+    render();
+  });
+  document.getElementById('pkDone').onclick=function(){
+    if(pts.length>=3){ var c=[]; pts.forEach(function(p){c.push(p[0],p[1]);}); done.push({shape:'poly',coords:c,href:document.getElementById('pkHref').value||'page.html'}); }
+    pts=[]; render();
+  };
+  document.getElementById('pkUndo').onclick=function(){ if(pts.length) pts.pop(); else done.pop(); render(); };
+  document.getElementById('pkClear').onclick=function(){ pts=[]; done=[]; render(); };
+  document.getElementById('pkCopy').onclick=function(){ copyText(out.textContent,this); };
+  function el(tag,attrs){ var x=document.createElementNS(NS,tag); for(var k in attrs) x.setAttribute(k,attrs[k]); return x; }
+  function render(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    done.forEach(function(a){
+      var c=a.coords, s;
+      if(a.shape==='rect') s=el('rect',{x:c[0],y:c[1],width:c[2]-c[0],height:c[3]-c[1]});
+      else if(a.shape==='circle') s=el('circle',{cx:c[0],cy:c[1],r:c[2]});
+      else { var p=[]; for(var k=0;k<c.length;k+=2) p.push(c[k]+','+c[k+1]); s=el('polygon',{points:p.join(' ')}); }
+      s.setAttribute('class','shp'); svg.appendChild(s);
+    });
+    pts.forEach(function(p){ svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:5,fill:'#d7263d',stroke:'#fff','stroke-width':2})); });
+    if(shape==='poly' && pts.length>1){ svg.appendChild(el('polyline',{points:pts.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'#d7263d','stroke-width':3})); }
+    var name=(document.getElementById('pkFile').dataset.name||img.getAttribute('src').split('/').pop());
+    if(name.indexOf('data:')===0) name='my.png';
+    var s='<img src="images/'+name+'" width="'+W+'" height="'+H+'"\n     usemap="#myMap" border="0">\n<map name="myMap">\n';
+    done.forEach(function(a){ s+='  <area shape="'+a.shape+'" coords="'+a.coords.join(',')+'" href="'+a.href+'" alt="" title="">\n'; });
+    s+='</map>';
+    out.textContent=s;
+  }
+})();
+
+/* ---------- 打印空白策划单 ---------- */
+function printSheet(){
+  var w=window.open('','_blank');
+  if(!w){ alert('请允许弹出窗口'); return; }
+  var rows=['游戏名称','故事背景（一句话）','通关目标','主场景图 / 可点击物品','谜题 1：线索在哪？答案是？','谜题 2：线索在哪？答案是？','页面清单（文件名）'];
+  var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>点击解谜小游戏 · 策划单</title><style>body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:30px;color:#222}h1{font-size:24px;margin:0 0 6px}table{border-collapse:collapse;width:100%}td{border:1px solid #555;padding:10px;height:46px;vertical-align:top;font-size:15px}td:first-child{width:220px;background:#f4f0fa}.flow{border:1px solid #555;height:330px;margin-top:14px;padding:8px;font-size:15px}</style></head><body>';
+  h+='<h1>点击解谜小游戏 · 策划单</h1><p>班级：__________　学号：__________　姓名：__________</p><table>';
+  rows.forEach(function(r){ h+='<tr><td>'+r+'</td><td></td></tr>'; });
+  h+='</table><div class="flow">页面流程图（方框 = 页面，箭头 = 链接；标出胜利页与失败页）</div></body></html>';
+  w.document.write(h); w.document.close(); setTimeout(function(){ w.print(); },300);
+}
+</script>
+</body>
+</html>

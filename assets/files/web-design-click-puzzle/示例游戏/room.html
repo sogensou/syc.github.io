@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- 声明网页编码为 utf-8，防止中文乱码 -->
+<meta charset="utf-8">
+<title>逃出神秘书房 - 书房</title>
+</head>
+
+<!-- bgcolor：背景颜色  background：背景图片  text：文字颜色 -->
+<body bgcolor="#1f1a2b" background="images/bg.png" text="#f4e9c8">
+
+<h2 align="center">神秘书房</h2>
+<p align="center">房间里有书架、挂钟、一幅画、一盆植物，还有一扇上了锁的门。到处点点看吧！</p>
+
+<!-- usemap 的值 = # + map 的 name -->
+<p align="center">
+  <img src="images/room.png" width="800" height="480" alt="书房全景" usemap="#roomMap" border="0">
+</p>
+
+<!-- 热点区域：一张图片上的不同位置，链接到不同页面 -->
+<map name="roomMap">
+  <!-- rect 矩形：左上角 x,y 和 右下角 x,y -->
+  <area shape="rect" coords="36,70,224,412" href="shelf.html" alt="书架" title="一个塞满书的书架">
+  <!-- circle 圆形：圆心 x,y 和 半径 -->
+  <area shape="circle" coords="330,115,50" href="clock.html" alt="挂钟" title="挂钟好像不走了">
+  <area shape="rect" coords="264,190,456,320" href="painting.html" alt="油画" title="一幅小猫的画">
+  <!-- poly 多边形：依次写出每个顶点的 x,y -->
+  <area shape="poly" coords="470,404,540,404,540,345,546,300,520,270,490,270,462,315,470,345" href="plant.html" alt="盆栽" title="叶子好像动了一下？">
+  <area shape="rect" coords="552,64,780,406" href="lock1.html" alt="门" title="门上有一把密码锁">
+</map>
+
+</body>
+</html>

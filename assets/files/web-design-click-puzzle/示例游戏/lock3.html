@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- 声明网页编码为 utf-8，防止中文乱码 -->
+<meta charset="utf-8">
+<title>逃出神秘书房 - 密码锁（第3位）</title>
+</head>
+
+<!-- bgcolor：背景颜色  background：背景图片  text：文字颜色 -->
+<body bgcolor="#1f1a2b" background="images/bg.png" text="#f4e9c8">
+
+<h2 align="center">密码锁</h2>
+<p align="center">“嘀”——前两位正确！请输入第 ③ 位数字</p>
+<h1 align="center">3 &nbsp; 5 &nbsp; _</h1>
+
+<!-- 三个密码页面用的是同一张键盘图片，只是热点链接的目标不同 -->
+<p align="center">
+  <img src="images/keypad.png" width="300" height="400" alt="数字键盘" usemap="#keyMap" border="0">
+</p>
+
+<!-- 按对了去下一个页面，按错了去 wrong.html -->
+<map name="keyMap">
+  <area shape="circle" coords="70,150,34" href="wrong.html" alt="1">
+  <area shape="circle" coords="150,150,34" href="wrong.html" alt="2">
+  <area shape="circle" coords="230,150,34" href="wrong.html" alt="3">
+  <area shape="circle" coords="70,235,34" href="wrong.html" alt="4">
+  <area shape="circle" coords="150,235,34" href="wrong.html" alt="5">
+  <area shape="circle" coords="230,235,34" href="wrong.html" alt="6">
+  <area shape="circle" coords="70,320,34" href="wrong.html" alt="7">
+  <area shape="circle" coords="150,320,34" href="win.html" alt="8">
+  <area shape="circle" coords="230,320,34" href="wrong.html" alt="9">
+</map>
+
+<!-- 图片超链接：点击“返回”图片回到房间 -->
+<p align="center">
+  <a href="room.html"><img src="images/back.png" width="160" height="50" alt="返回房间" title="回到房间" border="0" hspace="10" vspace="10"></a>
+</p>
+
+</body>
+</html>
