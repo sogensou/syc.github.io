@@ -67,7 +67,7 @@ curl -s http://suyancong.gitlink.net | grep -o '<title>.*</title>'
     │   ├── avatar.png            首页头像 400×400（插画版证件照）
     │   ├── favicon.png           浏览器标签页图标 32×32（GitLink 线描头像）
     │   └── apple-touch-icon.png  iOS 添加到主屏图标 180×180（同上）
-    └── files/          放 PDF 全文、简历附件等
+    └── files/          放 PDF 全文、简历附件与课程资源（如网页设计课件）
 ```
 
 ### 页脚的「最近更新时间」
@@ -144,7 +144,7 @@ python3 -m http.server 8765
 ```
 
 `<span class="me">` 是本人署名加粗。别忘了同步改页顶目录里的计数
-（`期刊论文 · 11` 这类数字）和首页 `.stats` 区的四个统计数。
+（`期刊论文 · 12` 这类数字）和首页 `.stats` 区的四个统计数。
 
 ### 加一个课题 / 竞赛 / 课程
 
