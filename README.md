@@ -1,20 +1,32 @@
-# suyancong.gitlink.net
+# syc.iidea.team
 
 苏彦聪（Yancong Su）的个人主页 —— 厦门理工学院影视与传播学院。
 
-**线上地址：<http://suyancong.gitlink.net>**
+- **主站：<https://syc.iidea.team>**（GitHub Pages）
+- 镜像：<http://suyancong.gitlink.net>（GitLink Pages）
 
-> ⚠️ 目前只能走 **HTTP**。`https://suyancong.gitlink.net` 的证书不覆盖该子域，
-> 且会 301 跳转到 `www.gitlink.org.cn`，对外分享请用 `http://` 开头的链接。
+> ⚠️ GitLink 镜像目前只能走 **HTTP**。`https://suyancong.gitlink.net` 的证书不覆盖该子域，
+> 且会 301 跳转到 `www.gitlink.org.cn`，分享镜像请用 `http://` 开头的链接。对外分享优先用主站。
 
 ---
 
 ## 部署机制
 
-由 **GitLink Pages** 托管，纯静态、无构建步骤：
+纯静态、无构建步骤。同一个仓库推到两个平台，两边都直接发布 `master` 分支的根目录
+（根目录的 `index.html` 就是站点首页）：
+
+| 远程 | 仓库 | 发布到 |
+|---|---|---|
+| `github` | <https://github.com/sogensou/syc.github.io> | 主站 <https://syc.iidea.team>（GitHub Pages） |
+| `gitlink` | <https://www.gitlink.org.cn/suyancong/suyancong.gitlink.net> | 镜像 <http://suyancong.gitlink.net>（GitLink Pages） |
+| `all` | 拉取走 GitHub；推送时依次推上面两个 | 两边 |
+
+- **GitHub Pages**：仓库 Settings → Pages 的来源是 `master` 分支根目录 `/`，自定义域名
+  `syc.iidea.team` 由根目录的 `CNAME` 指定，已强制 HTTPS。推送后一般一两分钟内生效。
+- **GitLink Pages**：靠仓库 webhook 触发构建，推送后约 20–60 秒生效：
 
 ```
-git push origin master
+git push gitlink master
         │
         ▼
 仓库 webhook（type: softbot）
@@ -24,9 +36,45 @@ POST https://gitlink.org.cn/api/site_pages/softbot_build
 构建机拉取 master 根目录 → 发布到 http://suyancong.gitlink.net
 ```
 
-推送到 `master` 后约 20–60 秒生效。仓库根目录的 `index.html` 就是站点首页。
+### 双远程怎么推
 
-### 仓库只有一个 webhook，别误删
+**改之前**先同步，确认两边没有分叉：
+
+```bash
+git fetch --all
+git rev-parse master github/master gitlink/master   # 三行哈希应该一样
+```
+
+不一样时先对齐再动手：
+
+- 本地落后：`git merge --ff-only github/master`（或 `gitlink/master`）
+- 某个远程落后（之前只推了一边）：`git push <落后的那个远程> master` 补上
+- 两个远程各有对方没有的提交（比如在网页上直接改过）：`git merge` 缺的那边，再 `git push all master`
+
+**改完提交后**按需选择推到哪边：
+
+```bash
+git push github master    # 只更新主站
+git push gitlink master   # 只更新镜像
+git push all master       # 两边都推
+```
+
+- **禁止强制推送**（`--force` / `-f`）。推送被拒说明远程有本地没有的提交：先 `git fetch --all`、合并，再推。
+- `git push all` 是依次推两个地址，**可能一边成功、一边失败**（比如某边凭据过期），要看清输出。
+  推完分别核对：
+
+```bash
+git rev-parse HEAD                          # 本地
+git ls-remote github  refs/heads/master     # 应与本地相同
+git ls-remote gitlink refs/heads/master     # 应与本地相同
+curl -s https://syc.iidea.team       | grep -o '<title>.*</title>'
+curl -s http://suyancong.gitlink.net | grep -o '<title>.*</title>'
+```
+
+- 根目录的 `CNAME`（内容是 `syc.iidea.team`）**只供 GitHub Pages 使用**，GitLink 不读它；
+  别删也别改，否则主站的自定义域名会失效。
+
+### GitLink 仓库只有一个 webhook，别误删
 
 `id=54336`，type `softbot`，指向上面那个 `softbot_build` 端点 —— **它就是部署本身**，
 删掉站点就不再更新了。（原先还有一个建木 CI 的 `jianmu.gitlink.org.cn/webhook/projects/sync`，
@@ -60,6 +108,7 @@ curl -s http://suyancong.gitlink.net | grep -o '<title>.*</title>'
 ├── cv.html             简历：学习经历 · 工作经验 · 学术兼职 · 社会兼职 · 荣誉表彰
 ├── course-*.html       课程页，每门课一个（现有：course-ai-practice.html、course-web-design.html）
 ├── bump-version.sh     改完样式后跑一下，更新 CSS/JS 的版本号（见下）
+├── CNAME               主站域名 syc.iidea.team，只供 GitHub Pages 使用（见「部署机制」）
 └── assets/
     ├── css/main.css    全站唯一样式表（设计令牌 + 组件）
     ├── js/main.js      三件事：主题切换、导航高亮、页脚更新时间
@@ -73,7 +122,7 @@ curl -s http://suyancong.gitlink.net | grep -o '<title>.*</title>'
 ### 页脚的「最近更新时间」
 
 由 `main.js` 从 HTTP 响应的 `Last-Modified` 头读取并填入，**不需要手工维护**：
-GitLink Pages 会把该头设为部署时间，所以推一次就自动刷新。
+GitHub Pages 和 GitLink Pages 都会把该头设为部署时间，所以推一次就自动刷新。
 禁用 JavaScript 时整行不显示，以免留下一个过期的死日期。
 
 ### 分割线的约定
